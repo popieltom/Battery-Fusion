@@ -81,6 +81,7 @@ automation:
           value: "{{ total_cap }}"
       - service: persistent_notification.create
         data:
+          notification_id: battery_fusion_calibrate_full
           title: "Battery Fusion — calibrated 100%"
           message: >
             Counter calibrated to {{ states('input_number.bf_battery_1_capacity_kwh') | float(0)
@@ -116,6 +117,7 @@ automation:
           value: "{{ residual_kwh }}"
       - service: persistent_notification.create
         data:
+          notification_id: battery_fusion_calibrate_empty
           title: "Battery Fusion — calibrated ~0%"
           message: >
             Counter calibrated to {{ residual_kwh }} kWh (~2% capacity).
@@ -148,6 +150,7 @@ automation:
     action:
       - service: persistent_notification.create
         data:
+          notification_id: battery_fusion_overload_alert
           title: "Battery Fusion: Overload detected!"
           message: >
             Current: {{ states(states('input_text.bf_current_sensor')) | float(0) | abs | round(1) }} A
@@ -176,6 +179,7 @@ automation:
     action:
       - service: persistent_notification.create
         data:
+          notification_id: battery_fusion_low_soc_warning
           title: "Battery Fusion: Low SoC!"
           message: >
             SoC: {{ states('sensor.battery_fusion_soc') }}%
@@ -201,6 +205,7 @@ automation:
     action:
       - service: persistent_notification.create
         data:
+          notification_id: battery_fusion_nightly_log
           title: "Battery Fusion — nightly report"
           message: >
             Status at 00:00:

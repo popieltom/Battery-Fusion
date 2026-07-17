@@ -44,6 +44,20 @@ To also enable the adaptive learning module (optional):
     bf_learning:     !include packages/bf_learning.yaml
 ```
 
+Recommended: also include `bf_recorder.yaml`. Several automations write
+to helper entities every 1 minute; without recorder exclusions this can
+grow `home-assistant_v2.db` significantly over months, making the daily
+recorder purge/vacuum heavier — a common cause of HA becoming slow or
+unresponsive overnight on modest hardware (e.g. a mini PC):
+
+```yaml
+    bf_recorder:     !include packages/bf_recorder.yaml
+```
+
+If your `configuration.yaml` already has its own top-level `recorder:`
+block, don't include this file — instead merge its `exclude.entities`
+list into your existing block by hand to avoid duplicate-key conflicts.
+
 ---
 
 ## Step 3: Configure your system

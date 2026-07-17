@@ -44,6 +44,7 @@ script:
           value: "{{ energy }}"
       - service: persistent_notification.create
         data:
+          notification_id: battery_fusion_apply_calibration
           title: "Battery Fusion — manual calibration applied"
           message: >
             Coulomb counter set to {{ energy }} kWh
@@ -84,6 +85,7 @@ script:
             sequence:
               - service: persistent_notification.create
                 data:
+                  notification_id: battery_fusion_calibrate_from_voltage
                   title: "Battery Fusion — calibration skipped"
                   message: >
                     Voltage sensor ({{ v_sensor }}) returned 0 or unavailable.
@@ -96,6 +98,7 @@ script:
               value: "{{ energy }}"
           - service: persistent_notification.create
             data:
+              notification_id: battery_fusion_calibrate_from_voltage
               title: "Battery Fusion — calibrated from voltage"
               message: >
                 Voltage: {{ v }} V
