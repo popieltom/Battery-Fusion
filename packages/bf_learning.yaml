@@ -325,6 +325,7 @@ automation:
     action:
       - service: persistent_notification.create
         data:
+          notification_id: battery_fusion_learning_weekly_report
           title: "Battery Fusion — Learning report"
           message: >
             Status: {{ states('sensor.bf_learn_statistics') }}

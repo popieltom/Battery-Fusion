@@ -1,0 +1,31 @@
+# =============================================================
+# BATTERY FUSION — Recorder tuning
+# Version: 2.1
+#
+# Why this file exists:
+#   Several Battery Fusion automations write to helper entities
+#   every 1 minute (Coulomb Counter, energy tracking). Without any
+#   recorder exclusions, Home Assistant logs every one of those
+#   writes to history — thousands of rows/day that nobody graphs.
+#   Over months this grows home-assistant_v2.db significantly,
+#   and the daily recorder purge/vacuum job (early morning by
+#   default) gets proportionally heavier on memory/IO — a common
+#   cause of an unresponsive HA in the morning on modest hardware.
+#
+#   The entities below are internal accumulators only; the
+#   meaningful, graphable state (sensor.battery_fusion_soc,
+#   sensor.battery_fusion_power_normalized) is left recorded.
+#
+# NOTE: if your own configuration.yaml already defines a
+# top-level `recorder:` block, merge the `exclude.entities`
+# list below into it manually instead of including this file,
+# to avoid duplicate-key conflicts between packages.
+# =============================================================
+
+recorder:
+  purge_keep_days: 10
+  exclude:
+    entities:
+      - input_number.bf_battery_energy_kwh
+      - input_number.bf_energy_charged_since_cal
+      - input_number.bf_energy_discharged_since_cal
