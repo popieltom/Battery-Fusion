@@ -16,6 +16,13 @@
 #   meaningful, graphable state (sensor.battery_fusion_soc,
 #   sensor.battery_fusion_power_normalized) is left recorded.
 #
+#   sensor.battery_fusion_*_energy_*_raw and the charge/discharge
+#   power split (from the optional bf_energy_dashboard.yaml module)
+#   are intermediate values too — excluded here. The final
+#   sensor.battery_fusion_energy_charged / _discharged sensors are
+#   NOT excluded: the Energy Dashboard reads them from long-term
+#   statistics, so they must stay recorded.
+#
 # NOTE: if your own configuration.yaml already defines a
 # top-level `recorder:` block, merge the `exclude.entities`
 # list below into it manually instead of including this file,
@@ -29,3 +36,7 @@ recorder:
       - input_number.bf_battery_energy_kwh
       - input_number.bf_energy_charged_since_cal
       - input_number.bf_energy_discharged_since_cal
+      - sensor.battery_fusion_charge_power
+      - sensor.battery_fusion_discharge_power
+      - sensor.battery_fusion_energy_charged_raw
+      - sensor.battery_fusion_energy_discharged_raw

@@ -92,6 +92,8 @@ homeassistant:
     bf_automations:  !include packages/bf_automations.yaml
     # Opcjonalnie moduł uczenia:
     # bf_learning:   !include packages/bf_learning.yaml
+    # Opcjonalnie integracja z Energy Dashboard:
+    # bf_energy:     !include packages/bf_energy_dashboard.yaml
 ```
 
 **3. Skonfiguruj sensory** przez UI HA (Ustawienia → Helpery):
@@ -148,8 +150,12 @@ Battery-Fusion/
 │   ├── bf_configuration.yaml   ← wpisz entity_id sensorów i pojemności
 │   ├── bf_templates.yaml       ← sensory SoC, mocy i statusu
 │   ├── bf_automations.yaml     ← licznik Coulomba, kalibracja, alerty
-│   └── bf_learning.yaml        ← moduł adaptacyjnego uczenia (opcjonalny)
+│   ├── bf_scripts.yaml         ← skrypty kalibracyjne (zastosuj / kalibruj z napięcia)
+│   ├── bf_recorder.yaml        ← wykluczenia rekordera (opcjonalne)
+│   ├── bf_learning.yaml        ← moduł adaptacyjnego uczenia (opcjonalny)
+│   └── bf_energy_dashboard.yaml ← integracja z Energy Dashboard (opcjonalna)
 ├── dashboard/
+│   ├── battery_fusion_card.yaml  ← karta Lovelace (wklej jako Manual Card)
 │   └── battery_fusion_live.html  ← samodzielny widget monitorujący na żywo
 ├── docs/
 │   ├── INSTALLATION.md         ← instrukcja instalacji krok po kroku
@@ -164,14 +170,42 @@ Battery-Fusion/
 
 ---
 
+## Integracja z Energy Dashboard
+
+Battery Fusion zawiera opcjonalny moduł, który podłącza się bezpośrednio do wbudowanego
+**Energy Dashboard** Home Assistant.
+
+**1. Dodaj do `configuration.yaml`**
+
+```yaml
+    bf_energy:       !include packages/bf_energy_dashboard.yaml
+```
+
+**2. Zrestartuj Home Assistant**
+
+**3. Przejdź do Ustawienia → Panele → Energia → Systemy bateryjne → Dodaj system bateryjny**
+
+| Pole | Encja |
+|------|-------|
+| Energia wchodząca do baterii | `sensor.battery_fusion_energy_charged` |
+| Energia wychodząca z baterii | `sensor.battery_fusion_energy_discharged` |
+
+Oba to skumulowane liczniki kWh (`device_class: energy`, `state_class: total_increasing`),
+budowane przez całkowanie `sensor.battery_fusion_power_normalized` w czasie — rozdzielone
+na sygnał ładowania i rozładowania, żeby każdy z nich tylko rósł, zgodnie z tym, czego
+oczekują statystyki długoterminowe Energy Dashboard.
+
+---
+
 ## Roadmapa
 
 - [x] Universalny licznik Coulomba (v2.0)
 - [x] Auto-kalibracja przy granicach napięcia
 - [x] Adaptacyjne uczenie z korekcją OCV (v2.1)
 - [x] Live dashboard HTML
+- [x] Karta dashboard Lovelace YAML (`dashboard/battery_fusion_card.yaml`)
+- [x] Integracja z Energy Dashboard (`packages/bf_energy_dashboard.yaml`)
 - [ ] Integracja HACS (w przygotowaniu)
-- [ ] Karta dashboard Lovelace YAML
 - [ ] Wsparcie dla 3+ baterii z indywidualnymi sensorami
 
 ---

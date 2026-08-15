@@ -3,6 +3,6 @@
     "content_in_root": false,
     "homeassistant": "2024.1.0",
     "render_readme": true,
-    "domains": ["automation", "template", "input_number", "input_text", "input_boolean", "input_select"],
+    "domains": ["automation", "template", "integration", "input_number", "input_text", "input_boolean", "input_select"],
     "iot_class": "local_push"
 }

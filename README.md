@@ -47,6 +47,7 @@ It reads the energy flowing in and out of your system, builds its own State of C
 - **Nightly status log** to track Coulomb counter drift over time
 - **Adaptive learning module** (v2.1) — self-correcting efficiency using OCV curves and EMA averaging
 - **Live dashboard** — standalone HTML widget showing combined SoC, power flow, and per-battery status
+- **Energy Dashboard integration** — plug straight into HA's built-in Energy Dashboard as a battery system
 
 ---
 
@@ -93,6 +94,8 @@ homeassistant:
     bf_scripts:      !include packages/bf_scripts.yaml
     # Optional adaptive learning:
     # bf_learning:   !include packages/bf_learning.yaml
+    # Optional Energy Dashboard integration:
+    # bf_energy:     !include packages/bf_energy_dashboard.yaml
 ```
 
 **3. Configure your sensors** via HA UI (Settings → Helpers):
@@ -186,7 +189,8 @@ Battery-Fusion/
 │   ├── bf_templates.yaml       ← SoC, power, and status sensors
 │   ├── bf_automations.yaml     ← Coulomb counter, calibration, alerts
 │   ├── bf_scripts.yaml         ← calibration scripts (apply / calibrate from voltage)
-│   └── bf_learning.yaml        ← adaptive learning module (optional)
+│   ├── bf_learning.yaml        ← adaptive learning module (optional)
+│   └── bf_energy_dashboard.yaml ← Energy Dashboard integration (optional)
 ├── dashboard/
 │   ├── battery_fusion_card.yaml  ← Lovelace entities card (paste into Manual Card)
 │   └── battery_fusion_live.html  ← standalone live monitoring widget
@@ -236,6 +240,33 @@ If you renamed any helpers, update the `entity:` values in the card to match.
 
 ---
 
+## Energy Dashboard integration
+
+Battery Fusion includes an optional module that plugs directly into Home Assistant's
+built-in **Energy Dashboard**.
+
+**1. Add to `configuration.yaml`**
+
+```yaml
+    bf_energy:       !include packages/bf_energy_dashboard.yaml
+```
+
+**2. Restart Home Assistant**
+
+**3. Go to Settings → Dashboards → Energy → Battery systems → Add battery system**
+
+| Field | Entity |
+|-------|--------|
+| Energy going into the battery | `sensor.battery_fusion_energy_charged` |
+| Energy coming out of the battery | `sensor.battery_fusion_energy_discharged` |
+
+Both are cumulative kWh counters (`device_class: energy`, `state_class: total_increasing`),
+built by integrating `sensor.battery_fusion_power_normalized` over time — split into a
+charge and a discharge signal so each only ever increases, which is what the Energy
+Dashboard's long-term statistics expect.
+
+---
+
 ## Roadmap
 
 - [x] Universal Coulomb Counter (v2.0)
@@ -244,8 +275,8 @@ If you renamed any helpers, update the `entity:` values in the card to match.
 - [x] Live HTML dashboard
 - [ ] HACS integration (in progress)
 - [x] Lovelace dashboard YAML card (`dashboard/battery_fusion_card.yaml`)
+- [x] Energy dashboard integration (`packages/bf_energy_dashboard.yaml`)
 - [ ] Support for 3+ batteries with individual sensor inputs
-- [ ] Energy dashboard integration
 
 ---
 

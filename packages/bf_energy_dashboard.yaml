@@ -1,0 +1,107 @@
+# =============================================================
+# BATTERY FUSION — Energy Dashboard integration
+# Version: 2.1
+#
+# Optional module. Deploy together with the core Battery Fusion
+# files (bf_configuration.yaml, bf_templates.yaml, bf_automations.yaml).
+#
+# What this module does:
+#   Splits sensor.battery_fusion_power_normalized into two
+#   always-positive power sensors (charge / discharge), integrates
+#   each over time into cumulative kWh, and exposes them as
+#   device_class: energy / state_class: total_increasing sensors —
+#   the format Home Assistant's Energy Dashboard requires for a
+#   "Battery system" (energy going in / energy coming out).
+#
+# Provides:
+#   sensor.battery_fusion_energy_charged     — cumulative kWh charged
+#   sensor.battery_fusion_energy_discharged  — cumulative kWh discharged
+#
+# Setup in Home Assistant:
+#   Settings → Dashboards → Energy → Battery systems → Add battery system
+#     Energy going into the battery:   sensor.battery_fusion_energy_charged
+#     Energy coming out of the battery: sensor.battery_fusion_energy_discharged
+#
+# Add to configuration.yaml:
+#   homeassistant:
+#     packages:
+#       bf_energy: !include packages/bf_energy_dashboard.yaml
+# =============================================================
+
+template:
+  - sensor:
+
+      # ---------------------------------------------------------
+      # CHARGE / DISCHARGE POWER — split from the normalized power
+      # sensor. Always >= 0, required as the source for the
+      # Riemann sum integral sensors below (they only integrate
+      # monotonically, so charge and discharge must be tracked
+      # as two separate non-negative signals).
+      # ---------------------------------------------------------
+      - name: "Battery Fusion Charge Power"
+        unique_id: battery_fusion_charge_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-plus-variant
+        state: >
+          {% set p = states('sensor.battery_fusion_power_normalized') | float(0) %}
+          {{ [-p, 0] | max }}
+
+      - name: "Battery Fusion Discharge Power"
+        unique_id: battery_fusion_discharge_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-minus-variant
+        state: >
+          {% set p = states('sensor.battery_fusion_power_normalized') | float(0) %}
+          {{ [p, 0] | max }}
+
+      # ---------------------------------------------------------
+      # ENERGY DASHBOARD SENSORS
+      # Pass-through of the integration sensors below, with the
+      # device_class/state_class/unit explicitly forced to what
+      # the Energy Dashboard expects. Kept as separate sensors
+      # (rather than relying on the integration platform's own
+      # class inference) so this works the same across HA versions.
+      # ---------------------------------------------------------
+      - name: "Battery Fusion Energy Charged"
+        unique_id: battery_fusion_energy_charged
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        icon: mdi:battery-arrow-up
+        state: >
+          {{ states('sensor.battery_fusion_energy_charged_raw') | float(0) | round(3) }}
+
+      - name: "Battery Fusion Energy Discharged"
+        unique_id: battery_fusion_energy_discharged
+        unit_of_measurement: kWh
+        device_class: energy
+        state_class: total_increasing
+        icon: mdi:battery-arrow-down
+        state: >
+          {{ states('sensor.battery_fusion_energy_discharged_raw') | float(0) | round(3) }}
+
+# -----------------------------------------------------------
+# RIEMANN SUM INTEGRAL — power (W) → cumulative energy (kWh)
+# "raw" sensors only; the Energy Dashboard sensors above wrap
+# them with a guaranteed device_class/state_class.
+# -----------------------------------------------------------
+sensor:
+  - platform: integration
+    source: sensor.battery_fusion_charge_power
+    name: "BF: Energy charged (raw)"
+    unique_id: battery_fusion_energy_charged_raw
+    unit_prefix: k
+    round: 3
+    method: left
+
+  - platform: integration
+    source: sensor.battery_fusion_discharge_power
+    name: "BF: Energy discharged (raw)"
+    unique_id: battery_fusion_energy_discharged_raw
+    unit_prefix: k
+    round: 3
+    method: left

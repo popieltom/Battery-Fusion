@@ -44,6 +44,20 @@ To also enable the adaptive learning module (optional):
     bf_learning:     !include packages/bf_learning.yaml
 ```
 
+To also feed Battery Fusion into HA's built-in Energy Dashboard (optional):
+
+```yaml
+    bf_energy:       !include packages/bf_energy_dashboard.yaml
+```
+
+After restarting, go to **Settings → Dashboards → Energy → Battery systems →
+Add battery system** and set:
+
+| Field | Entity |
+|-------|--------|
+| Energy going into the battery | `sensor.battery_fusion_energy_charged` |
+| Energy coming out of the battery | `sensor.battery_fusion_energy_discharged` |
+
 Recommended: also include `bf_recorder.yaml`. Several automations write
 to helper entities every 1 minute; without recorder exclusions this can
 grow `home-assistant_v2.db` significantly over months, making the daily
